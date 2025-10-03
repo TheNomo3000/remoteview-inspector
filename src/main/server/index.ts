@@ -1,9 +1,10 @@
 import express, { Request, Response } from "express";
+import { Server } from "http";
 
 export class ExpressServer {
   private app: express.Application;
   private port: number;
-  private server: any;
+  private server: Server | null = null;
 
   constructor(port = 3000) {
     this.app = express();
