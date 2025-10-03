@@ -1,8 +1,8 @@
 {
   "name": "remoteview-inspector",
-  "productName": "remoteview-inspector",
-  "version": "1.0.0",
-  "description": "My Electron application description",
+  "productName": "RemoteView Inspector",
+  "version": "0.0.1",
+  "description": "RemoteView Inspector is a webview inspector for multiple devices using CDP focused on hybrid apps",
   "main": ".vite/build/main.js",
   "scripts": {
     "start": "electron-forge start",
@@ -11,7 +11,14 @@
     "publish": "electron-forge publish",
     "lint": "eslint --ext .ts,.tsx ."
   },
-  "keywords": [],
+  "keywords": [
+    "electron",
+    "inspector",
+    "webview",
+    "cdp",
+    "remote",
+    "devtools"
+  ],
   "author": {
     "name": "TheNomo3000",
     "email": "rodizz@hotmail.com"
