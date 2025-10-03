@@ -27,7 +27,19 @@
  */
 
 import './index.css';
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from './App';
 
 console.log(
   '👋 This message is being logged by "renderer.ts", included via Vite',
 );
+
+// Montar la aplicación React
+const container = document.getElementById('root');
+if (!container) {
+  throw new Error('Root element not found');
+}
+
+const root = createRoot(container);
+root.render(React.createElement(App));
