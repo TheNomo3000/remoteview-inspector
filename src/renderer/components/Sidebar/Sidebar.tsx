@@ -2,63 +2,80 @@ import React, { useState } from 'react';
 import { SidebarHeader } from './SidebarHeader';
 import { ConnectionsList } from './ConnectionsList';
 import { AddConnectionModal } from '../AddConnectionModal';
+import { ChromeConnection, ChromeTarget } from '../../../types/chrome-devtools';
 import './Sidebar.css';
 
 interface SidebarProps {
-  onConnectionSelect: (url: string) => void;
+  onTargetSelect: (webSocketUrl: string) => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ onConnectionSelect }) => {
-  const [connections, setConnections] = useState<string[]>([]);
+export const Sidebar: React.FC<SidebarProps> = ({ onTargetSelect }) => {
+  const [connections, setConnections] = useState<ChromeConnection[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [activeConnection, setActiveConnection] = useState<string | null>(null);
+  const [activeWebSocketUrl, setActiveWebSocketUrl] = useState<string | null>(null);
 
   const handleAddConnection = () => {
     setIsModalOpen(true);
   };
 
-  const handleSelectConnection = (url: string) => {
-    setActiveConnection(url);
-    onConnectionSelect(url);
-  };
-
-  const handleConnect = async (url: string) => {
-    console.log('Conectando a:', url);
-    
+  const handleConnect = async (baseUrl: string) => {
     try {
-      // GET usa query parameters, no body
-      // const response = await fetch(`http://localhost:3000/devtools-app?ws=${encodeURIComponent(url)}`, {
-      //   method: 'GET',
-      //   headers: { 'Content-Type': 'application/json' }
-      // });
+      console.log('🔗 Conectando a:', baseUrl);
       
-      const response = await fetch(`http://localhost:3000/devtools-app?ws=${encodeURIComponent(url)}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' }
-      });
+      // Extraer host y port de la baseUrl
+      const url = new URL(baseUrl);
+      const host = url.hostname;
+      const port = url.port || '9222';
       
-      console.log('Respuesta del servidor:', response);
+      // Llamar a nuestro backend que hace de proxy
+      const response = await fetch(`http://localhost:3000/api/devtools/targets?host=${host}&port=${port}`);
+      
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: No se pudo conectar a Chrome DevTools`);
+      }
+      
+      const data = await response.json();
+      const targets: ChromeTarget[] = data.targets;
+      
+      console.log('✅ Targets obtenidos:', targets);
+      
+      // Crear la nueva conexión
+      const newConnection: ChromeConnection = {
+        baseUrl,
+        targets: targets.filter(t => t.type === 'page' || t.type === 'iframe'), // Solo páginas
+      };
       
       // Añadir a la lista de conexiones
-      setConnections([...connections, url]);
+      setConnections([...connections, newConnection]);
       
-      // Seleccionar esta conexión automáticamente
-      setActiveConnection(url);
-      onConnectionSelect(url);
-      
-      console.log('Conexión exitosa');
+      console.log('✅ Conexión añadida exitosamente');
     } catch (error) {
-      console.error('Error al conectar:', error);
+      console.error('❌ Error al conectar:', error);
+      throw error; // Re-lanzar para que el modal lo maneje
     }
   };
+
+  const handleTargetSelect = (target: ChromeTarget) => {
+    console.log('🎯 Target seleccionado:', target.title, target.webSocketDebuggerUrl);
+    setActiveWebSocketUrl(target.webSocketDebuggerUrl);
+    onTargetSelect(target.webSocketDebuggerUrl);
+  };
+
+  // Aplanar todos los targets de todas las conexiones
+  const allTargets = connections.flatMap(conn => 
+    conn.targets.map(target => ({
+      ...target,
+      baseUrl: conn.baseUrl,
+    }))
+  );
 
   return (
     <aside className="sidebar">
       <SidebarHeader onAddConnection={handleAddConnection} />
       <ConnectionsList 
-        connections={connections}
-        activeConnection={activeConnection}
-        onSelectConnection={handleSelectConnection}
+        targets={allTargets}
+        activeWebSocketUrl={activeWebSocketUrl}
+        onSelectTarget={handleTargetSelect}
       />
       
       <AddConnectionModal

@@ -1,41 +1,44 @@
 import React from 'react';
 import { ConnectionItem } from './ConnectionItem';
+import { ChromeTarget } from '../../../types/chrome-devtools';
 import './ConnectionsList.css';
 
 interface ConnectionsListProps {
-  connections: string[];
-  activeConnection: string | null;
-  onSelectConnection: (url: string) => void;
+  targets: Array<ChromeTarget & { baseUrl: string }>;
+  activeWebSocketUrl: string | null;
+  onSelectTarget: (target: ChromeTarget) => void;
 }
 
 export const ConnectionsList: React.FC<ConnectionsListProps> = ({ 
-  connections,
-  activeConnection,
-  onSelectConnection
+  targets,
+  activeWebSocketUrl,
+  onSelectTarget
 }) => {
   return (
     <div className="connections-list">
       <div className="connections-header">
-        <span className="connections-title">Conexiones</span>
-        <span className="connections-count">{connections.length}</span>
+        <span className="connections-title">Páginas</span>
+        <span className="connections-count">{targets.length}</span>
       </div>
       
       <div className="connections-content">
-        {connections.length === 0 ? (
+        {targets.length === 0 ? (
           <div className="empty-state">
             <div className="empty-icon">📡</div>
-            <p className="empty-title">No hay conexiones activas</p>
+            <p className="empty-title">No hay páginas disponibles</p>
             <p className="empty-subtitle">
-              Haz clic en el botón + para añadir una nueva conexión
+              Haz clic en el botón + para añadir una conexión a Chrome
             </p>
           </div>
         ) : (
-          connections.map((connection, index) => (
+          targets.map((target) => (
             <ConnectionItem 
-              key={index} 
-              name={connection}
-              isActive={connection === activeConnection}
-              onClick={() => onSelectConnection(connection)}
+              key={target.id} 
+              name={target.title || 'Sin título'}
+              url={target.url}
+              type={target.type}
+              isActive={target.webSocketDebuggerUrl === activeWebSocketUrl}
+              onClick={() => onSelectTarget(target)}
             />
           ))
         )}

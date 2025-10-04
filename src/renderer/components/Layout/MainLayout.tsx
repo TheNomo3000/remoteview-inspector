@@ -6,13 +6,14 @@ import './MainLayout.css';
 export const MainLayout: React.FC = () => {
   const [activeWebSocketUrl, setActiveWebSocketUrl] = useState<string | undefined>(undefined);
 
-  const handleConnectionSelect = (url: string) => {
-    setActiveWebSocketUrl(url);
+  const handleTargetSelect = (webSocketUrl: string) => {
+    console.log('🎯 MainLayout: Target seleccionado:', webSocketUrl);
+    setActiveWebSocketUrl(webSocketUrl);
   };
 
   return (
     <div className="main-layout">
-      <Sidebar onConnectionSelect={handleConnectionSelect} />
+      <Sidebar onTargetSelect={handleTargetSelect} />
       <DevToolsPanel webSocketUrl={activeWebSocketUrl} />
     </div>
   );
