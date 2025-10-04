@@ -27,6 +27,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ onConnectionSelect }) => {
     
     try {
       // GET usa query parameters, no body
+      // const response = await fetch(`http://localhost:3000/devtools-app?ws=${encodeURIComponent(url)}`, {
+      //   method: 'GET',
+      //   headers: { 'Content-Type': 'application/json' }
+      // });
+      
       const response = await fetch(`http://localhost:3000/devtools-app?ws=${encodeURIComponent(url)}`, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' }

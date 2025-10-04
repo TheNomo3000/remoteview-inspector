@@ -12,6 +12,8 @@ if (started) {
 let expressServer: ExpressServer;
 const EXPRESS_PORT = 3000;
 
+app.commandLine.appendSwitch("remote-allow-origins", "http://localhost:3000");
+
 const createWindow = () => {
   // Create the browser window.
   const mainWindow = new BrowserWindow({

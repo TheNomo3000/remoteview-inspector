@@ -14,8 +14,8 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({ webSocketUrl }) =>
   useEffect(() => {
     if (webSocketUrl && iframeRef.current) {
       try {
-        const devtoolsUrl = `http://localhost:3000/devtools/devtools_app.html?ws=${encodeURIComponent(webSocketUrl)}`;
-        
+        const devtoolsUrl = `http://localhost:3000/devtools/devtools_app.html?ws=localhost:9222/devtools/page/D21484667CC23540006D45513ED7E569`;
+        iframeRef.current.src = devtoolsUrl;
         console.log('Cargando DevTools desde servidor local');
         console.log('WebSocket URL completa:', webSocketUrl);
         console.log('DevTools URL:', devtoolsUrl);

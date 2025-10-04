@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from './ui/dialog';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -29,13 +29,11 @@ export const AddConnectionModal: React.FC<AddConnectionModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Validación básica
     if (!url.trim()) {
       setError('Por favor ingresa una URL');
       return;
     }
 
-    // Validar formato de URL
     try {
       new URL(url);
       onConnect(url);
@@ -43,7 +41,7 @@ export const AddConnectionModal: React.FC<AddConnectionModalProps> = ({
       setError('');
       onClose();
     } catch {
-      setError('URL inválida. Ejemplo: ws://localhost:9222/devtools/page/...');
+      setError('URL inválida. Ejemplo: 127.0.0.1:9222/devtools/browser/...');
     }
   };
 
@@ -69,7 +67,7 @@ export const AddConnectionModal: React.FC<AddConnectionModalProps> = ({
               <Label htmlFor="url">URL WebSocket</Label>
               <Input
                 id="url"
-                placeholder="ws://localhost:9222/devtools/page/..."
+                placeholder="127.0.0.1:9222/devtools/browser/..."
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 className={error ? 'border-red-500' : ''}
@@ -82,8 +80,9 @@ export const AddConnectionModal: React.FC<AddConnectionModalProps> = ({
             <div className="examples-section">
               <p className="examples-title">Ejemplos de URLs:</p>
               <ul className="examples-list">
-                <li>ws://localhost:9222/devtools/page/ABC123</li>
-                <li>ws://192.168.1.100:9222/devtools/browser</li>
+                <li>127.0.0.1:9222/devtools/browser/c9a2fb5b-c0ca-4fa9-b829-423aa5bd2bf9</li>
+                <li>localhost:9222/devtools/page/ABC123</li>
+                <li>192.168.1.100:9222/devtools/browser/XYZ789</li>
               </ul>
             </div>
           </div>
