@@ -4,9 +4,15 @@ import './ConnectionsList.css';
 
 interface ConnectionsListProps {
   connections: string[];
+  activeConnection: string | null;
+  onSelectConnection: (url: string) => void;
 }
 
-export const ConnectionsList: React.FC<ConnectionsListProps> = ({ connections }) => {
+export const ConnectionsList: React.FC<ConnectionsListProps> = ({ 
+  connections,
+  activeConnection,
+  onSelectConnection
+}) => {
   return (
     <div className="connections-list">
       <div className="connections-header">
@@ -25,7 +31,12 @@ export const ConnectionsList: React.FC<ConnectionsListProps> = ({ connections })
           </div>
         ) : (
           connections.map((connection, index) => (
-            <ConnectionItem key={index} name={connection} />
+            <ConnectionItem 
+              key={index} 
+              name={connection}
+              isActive={connection === activeConnection}
+              onClick={() => onSelectConnection(connection)}
+            />
           ))
         )}
       </div>

@@ -1,0 +1,42 @@
+.modal-width {
+  max-width: 525px;
+}
+
+.form-grid {
+  display: grid;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.form-field {
+  display: grid;
+  gap: 8px;
+}
+
+.error-text {
+  font-size: 0.875rem;
+  color: #ef4444;
+  margin: 0;
+}
+
+.examples-section {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.examples-title {
+  font-weight: 500;
+  margin: 0 0 8px 0;
+}
+
+.examples-list {
+  list-style: disc;
+  list-style-position: inside;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+}
+
+.examples-list li {
+  margin-bottom: 4px;
+}

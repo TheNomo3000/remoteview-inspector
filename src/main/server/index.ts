@@ -13,8 +13,48 @@ export class ExpressServer {
     this.app = express();
     this.port = port;
     this.devtools = new DevToolsManager();
+    this.setupMiddleware();
     this.setupDevtools();
     this.setupRoutes();
+  }
+
+  private setupMiddleware(): void {
+    // Configuración de CORS
+    this.app.use((req, res, next) => {
+      const allowedOrigins = [
+        "http://localhost:5173", // Vite dev server
+        "http://localhost:3000", // Express server
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+      ];
+
+      const origin = req.headers.origin;
+      if (origin && allowedOrigins.includes(origin)) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+      }
+
+      res.setHeader(
+        "Access-Control-Allow-Methods",
+        "GET, POST, PUT, DELETE, OPTIONS"
+      );
+      res.setHeader(
+        "Access-Control-Allow-Headers",
+        "Content-Type, Authorization"
+      );
+      res.setHeader("Access-Control-Allow-Credentials", "true");
+
+      // Manejar preflight requests
+      if (req.method === "OPTIONS") {
+        res.sendStatus(204);
+        return;
+      }
+
+      next();
+    });
+
+    // Middleware para parsear JSON
+    this.app.use(express.json());
+    this.app.use(express.urlencoded({ extended: true }));
   }
 
   private setupDevtools(): void {
@@ -82,6 +122,7 @@ export class ExpressServer {
     this.app.post(
       "/api/devtools/connect/:targetId",
       async (req: Request, res: Response) => {
+        console.log(req);
         try {
           const { targetId } = req.params;
           const { host = "localhost", port = 9222 } = req.body;

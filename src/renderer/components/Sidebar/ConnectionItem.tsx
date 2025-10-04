@@ -4,14 +4,20 @@ import './ConnectionItem.css';
 interface ConnectionItemProps {
   name: string;
   isActive?: boolean;
+  onClick?: () => void;
 }
 
 export const ConnectionItem: React.FC<ConnectionItemProps> = ({ 
   name, 
-  isActive = false 
+  isActive = false,
+  onClick
 }) => {
   return (
-    <div className={`connection-item ${isActive ? 'active' : ''}`}>
+    <div 
+      className={`connection-item ${isActive ? 'active' : ''}`}
+      onClick={onClick}
+      style={{ cursor: onClick ? 'pointer' : 'default' }}
+    >
       <div className="connection-status">
         <span className="status-dot"></span>
       </div>
