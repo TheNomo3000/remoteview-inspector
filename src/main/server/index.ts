@@ -13,52 +13,24 @@ export class ExpressServer {
     this.app = express();
     this.port = port;
     this.devtools = new DevToolsManager();
-    this.setupMiddleware();
+    this.setupDevtools();
     this.setupRoutes();
   }
 
-  private setupMiddleware(): void {
-    this.app.use(express.json());
-    this.app.use(express.urlencoded({ extended: true }));
+  private setupDevtools(): void {
+    const devtoolsPath = path.join(
+      __dirname,
+      "..",
+      "..",
+      "devtools-vendor",
+      "out",
+      "Default",
+      "gen",
+      "front_end"
+    );
 
-    // CORS para desarrollo
-    this.app.use((req, res, next) => {
-      res.header("Access-Control-Allow-Origin", "*");
-      res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
-      res.header("Access-Control-Allow-Headers", "Content-Type");
-      next();
-    });
-
-    // Servir archivos estáticos de DevTools desde node_modules
-    try {
-      // En Electron, necesitamos buscar el módulo en el directorio de la app
-      const devtoolsPath = path.join(
-        __dirname,
-        "../../node_modules/chrome-devtools-frontend"
-      );
-
-      console.log("📁 Intentando servir DevTools desde:", devtoolsPath);
-
-      this.app.use(
-        "/devtools",
-        express.static(devtoolsPath, {
-          setHeaders: (res, filepath) => {
-            // Asegurar headers correctos para diferentes tipos de archivos
-            if (filepath.endsWith(".js")) {
-              res.setHeader("Content-Type", "application/javascript");
-            } else if (filepath.endsWith(".css")) {
-              res.setHeader("Content-Type", "text/css");
-            } else if (filepath.endsWith(".html")) {
-              res.setHeader("Content-Type", "text/html");
-            }
-          },
-        })
-      );
-
-      console.log("✅ DevTools configuradas correctamente");
-    } catch (error) {
-      console.error("❌ Error configurando DevTools:", error);
-    }
+    // Servir archivos estáticos de DevTools
+    this.app.use("/devtools", express.static(devtoolsPath));
   }
 
   private setupRoutes(): void {
@@ -161,7 +133,7 @@ export class ExpressServer {
         return;
       }
 
-      const devtoolsUrl = `http://localhost:${this.port}/devtools/front_end/devtools_app.html?ws=${encodeURIComponent(wsUrl)}`;
+      const devtoolsUrl = `http://localhost:${this.port}/devtools/devtools_app.html?ws=${encodeURIComponent(wsUrl)}`;
       res.redirect(devtoolsUrl);
     });
   }
@@ -174,7 +146,7 @@ export class ExpressServer {
             `🚀 Servidor Express corriendo en http://localhost:${this.port}`
           );
           console.log(
-            `🔧 DevTools disponibles en http://localhost:${this.port}/devtools/front_end/devtools_app.html`
+            `🔧 DevTools disponibles en http://localhost:${this.port}/devtools/devtools_app.html`
           );
           resolve();
         });

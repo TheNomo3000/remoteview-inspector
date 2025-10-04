@@ -17,7 +17,7 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({ webSocketUrl }) =>
         const cleanWsUrl = webSocketUrl.replace(/^wss?:\/\//, '');
         
         // Usar DevTools servidas por nuestro servidor Express
-        const devtoolsUrl = `http://localhost:3000/devtools/front_end/entrypoint_template.html?ws=${encodeURIComponent(cleanWsUrl)}`;
+        const devtoolsUrl = `http://localhost:3000/devtools/devtools_app.html?ws=${encodeURIComponent(cleanWsUrl)}`;
         
         console.log('🔧 Cargando DevTools desde servidor local');
         console.log('🔌 WebSocket URL:', cleanWsUrl);
@@ -33,7 +33,7 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({ webSocketUrl }) =>
       }
     } else if (!webSocketUrl) {
       // Cargar DevTools sin conexión para mostrarlas
-      const devtoolsUrl = `http://localhost:3000/devtools/front_end/entrypoint_template.html`;
+      const devtoolsUrl = `http://localhost:3000/devtools/devtools_app.html`;
       if (iframeRef.current) {
         iframeRef.current.src = devtoolsUrl;
         setIsLoading(true);
@@ -71,7 +71,7 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({ webSocketUrl }) =>
               🔄 Reintentar
             </button>
             <button onClick={() => {
-              window.open('http://localhost:3000/devtools/front_end/devtools_app.html', '_blank');
+              window.open('http://localhost:3000/devtools/devtools_app.html', '_blank');
             }}>
               🔗 Abrir en navegador
             </button>

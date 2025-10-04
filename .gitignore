@@ -90,3 +90,7 @@ typings/
 
 # Electron-Forge
 out/
+
+# DevTools vendor files (pre-built Chrome DevTools)
+devtools-vendor/
+!devtools-vendor/.gitkeep
