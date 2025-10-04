@@ -4,6 +4,7 @@ export interface DevToolsConnection {
   id: string;
   title: string;
   url: string;
+  type: string;
   webSocketDebuggerUrl: string;
 }
 
@@ -25,16 +26,21 @@ export class DevToolsManager {
     port = 9222
   ): Promise<DevToolsConnection[]> {
     try {
+      console.log(`🔍 Listando targets en ${host}:${port}`);
       const targets = await CDP.List({ host, port });
+      console.log(`✅ Targets encontrados:`, targets.length);
+      console.log(`📋 Detalle de targets:`, targets);
+
       return targets.map((target: any) => ({
         id: target.id,
         title: target.title,
         url: target.url,
+        type: target.type,
         webSocketDebuggerUrl: target.webSocketDebuggerUrl,
       }));
     } catch (error) {
-      console.error("Error listando targets:", error);
-      return [];
+      console.error("❌ Error listando targets:", error);
+      throw error; // Re-lanzar el error en lugar de devolver array vacío
     }
   }
 

@@ -105,11 +105,15 @@ export class ExpressServer {
           const host = (req.query.host as string) || "localhost";
           const port = parseInt(req.query.port as string) || 9222;
 
+          console.log(`📡 API: Solicitando targets de ${host}:${port}`);
           const targets = await this.devtools.listTargets(host, port);
+          console.log(`✅ API: Enviando ${targets.length} targets al cliente`);
+
           res.json({ targets });
         } catch (error) {
           const errorMessage =
             error instanceof Error ? error.message : "Error desconocido";
+          console.error(`❌ API: Error obteniendo targets:`, errorMessage);
           res.status(500).json({
             error: "Error obteniendo targets",
             message: errorMessage,

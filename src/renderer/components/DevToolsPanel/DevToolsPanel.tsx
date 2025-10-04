@@ -14,16 +14,24 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({ webSocketUrl }) =>
   useEffect(() => {
     if (webSocketUrl && iframeRef.current) {
       try {
-        const devtoolsUrl = `http://localhost:3000/devtools/devtools_app.html?ws=localhost:9222/devtools/page/D21484667CC23540006D45513ED7E569`;
-        iframeRef.current.src = devtoolsUrl;
-        console.log('Cargando DevTools desde servidor local');
-        console.log('WebSocket URL completa:', webSocketUrl);
-        console.log('DevTools URL:', devtoolsUrl);
+        // Quitar el prefijo ws:// de la URL del WebSocket
+        const wsUrlWithoutProtocol = webSocketUrl.replace(/^ws:\/\//, '');
+        
+        // Construir la URL de DevTools con el parámetro ws
+        const devtoolsUrl = `http://localhost:3000/devtools/devtools_app.html?ws=${encodeURIComponent(wsUrlWithoutProtocol)}`;
+        
+        console.log('🔧 Cargando DevTools desde servidor local');
+        console.log('📡 WebSocket URL completa:', webSocketUrl);
+        console.log('🔗 WebSocket sin protocolo:', wsUrlWithoutProtocol);
+        console.log('🌐 DevTools URL:', devtoolsUrl);
         
         setCurrentUrl(devtoolsUrl);
         setIsLoading(true);
         
+        // Limpiar iframe primero
         iframeRef.current.src = 'about:blank';
+        
+        // Cargar DevTools después de un pequeño delay
         setTimeout(() => {
           if (iframeRef.current) {
             iframeRef.current.src = devtoolsUrl;
@@ -32,7 +40,7 @@ export const DevToolsPanel: React.FC<DevToolsPanelProps> = ({ webSocketUrl }) =>
         
         setError(null);
       } catch (err) {
-        console.error('Error configurando DevTools:', err);
+        console.error('❌ Error configurando DevTools:', err);
         setError('Error al configurar DevTools');
         setIsLoading(false);
       }
