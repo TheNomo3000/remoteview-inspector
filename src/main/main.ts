@@ -2,6 +2,68 @@ import { app, BrowserWindow } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
 import { ExpressServer } from "./server";
+import { spawn, ChildProcess } from "child_process";
+
+declare const MAIN_WINDOW_VITE_DEV_SERVER_URL: string;
+declare const MAIN_WINDOW_VITE_NAME: string;
+
+let iwdpProcess: ChildProcess | null = null;
+
+function startIWDP() {
+  const isDev = process.env.NODE_ENV === "development" || !app.isPackaged;
+
+  let iwdpPath: string;
+
+  if (isDev) {
+    const projectRoot = path.resolve(__dirname, "..", "..");
+    iwdpPath = path.join(projectRoot, "bin", "ios-webkit-debug-proxy");
+  } else {
+    iwdpPath = path.join(process.resourcesPath, "ios-webkit-debug-proxy");
+  }
+
+  console.log(`Starting ios-webkit-debug-proxy from: ${iwdpPath}`);
+
+  // Configuración para simuladores iOS
+  // -s especifica el socket del web inspector del simulador
+  // -c configura qué puerto usar para el listing de dispositivos (null:27753)
+  iwdpProcess = spawn(
+    iwdpPath,
+    ["-c", "null:27753,:27754-27804", "-s", "localhost:27753", "-d"],
+    {
+      stdio: ["pipe", "pipe", "pipe"],
+    }
+  );
+
+  iwdpProcess.stdout?.on("data", (data) => {
+    console.log(`IWDP stdout: ${data.toString()}`);
+  });
+
+  iwdpProcess.stderr?.on("data", (data) => {
+    console.log(`IWDP stderr: ${data.toString()}`);
+  });
+
+  iwdpProcess.on("close", (code) => {
+    console.log(`ios-webkit-debug-proxy exited with code ${code}`);
+  });
+
+  iwdpProcess.on("error", (err) => {
+    console.error("Error starting ios-webkit-debug-proxy:", err);
+
+    // Fallback: intentar configuración más simple
+    console.log("Trying simpler configuration...");
+    iwdpProcess = spawn(iwdpPath, ["-c", "null:27753", "-d"], {
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+
+    iwdpProcess?.stdout?.on("data", (data) => {
+      console.log(`Fallback IWDP stdout: ${data.toString()}`);
+    });
+
+    iwdpProcess?.stderr?.on("data", (data) => {
+      console.log(`Fallback IWDP stderr: ${data.toString()}`);
+    });
+  });
+}
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -75,6 +137,16 @@ app.on("activate", () => {
   // dock icon is clicked and there are no other windows open.
   if (BrowserWindow.getAllWindows().length === 0) {
     createWindow();
+  }
+});
+
+app.whenReady().then(() => {
+  startIWDP();
+});
+
+app.on("will-quit", () => {
+  if (iwdpProcess) {
+    iwdpProcess.kill();
   }
 });
 
